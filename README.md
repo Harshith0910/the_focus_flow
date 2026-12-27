@@ -3,8 +3,6 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-8B5CF6?style=flat-square)
-![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub%20Pages-6366F1?style=flat-square)
 
 **FocusFlow** is a calm, high-craft Pomodoro timer and personal productivity dashboard built without frameworks, build steps, APIs, or external databases. Every interaction runs directly in the browser and persists locally via `localStorage`.
 
