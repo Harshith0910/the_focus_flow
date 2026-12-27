@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FocusFlow is a minimal, high-craft Pomodoro timer and personal productivity dashboard built with HTML, CSS, and Vanilla JavaScript." />
+  <meta name="theme-color" content="#09090B" />
+  <title>FocusFlow — Focus Timer &amp; Productivity Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="focus">
+  <!-- Ambient Background Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-primary"></div>
+    <div class="ambient-orb orb-secondary"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Completion Ripple Overlay -->
+  <div id="celebration-overlay" class="celebration-overlay" aria-hidden="true">
+    <div class="celebration-ring"></div>
+    <div class="celebration-badge">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span id="celebration-text">Session complete</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Transforms to bottom dock on mobile) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <button type="button" class="brand" data-nav="dashboard" aria-label="FocusFlow Dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="brandGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A78BFA" />
+                  <stop offset="100%" stop-color="#6366F1" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="30" height="30" rx="8" fill="#15151D" stroke="#272733" />
+              <circle cx="16" cy="16" r="8.5" stroke="#272733" stroke-width="2.4" />
+              <path d="M16 7.5 A8.5 8.5 0 1 1 8.64 20.25" stroke="url(#brandGrad)" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="16" cy="16" r="2.2" fill="#F4F4F5" />
+            </svg>
+          </span>
+          <span class="brand-wordmark">FocusFlow</span>
+        </button>
+
+        <nav class="nav-list" role="tablist" aria-label="Workspace sections">
+          <button type="button" class="nav-item is-active" data-nav="dashboard" role="tab" aria-selected="true" aria-controls="view-dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="sessions" role="tab" aria-selected="false" aria-controls="view-sessions">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" />
+            </svg>
+            <span class="nav-label">Sessions</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="statistics" role="tab" aria-selected="false" aria-controls="view-statistics">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="6" y1="20" x2="6" y2="14" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="18" y1="20" x2="18" y2="10" />
+            </svg>
+            <span class="nav-label">Statistics</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="settings" role="tab" aria-selected="false" aria-controls="view-settings">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-goal">
+          <div class="sidebar-goal-row">
+            <span class="sidebar-goal-label">Daily Goal</span>
+            <span id="sidebar-goal-value" class="sidebar-goal-val">0 / 8</span>
+          </div>
+          <div class="mini-progress-track">
+            <div id="sidebar-goal-bar" class="mini-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <blockquote class="quote-card" aria-live="polite">
+          <div class="quote-header">
+            <span class="quote-tag">Daily Focus</span>
+            <button type="button" id="btn-next-quote" class="icon-btn icon-btn-xs" title="Next quote" aria-label="Show next motivational quote">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+            </button>
+          </div>
+          <p id="quote-text" class="quote-text"></p>
+          <footer id="quote-author" class="quote-author"></footer>
+        </blockquote>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Shell -->
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="brand mobile-brand" data-nav="dashboard" aria-label="FocusFlow Home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <rect x="1" y="1" width="30" height="30" rx="8" fill="#15151D" stroke="#272733" />
+                <circle cx="16" cy="16" r="8.5" stroke="#272733" stroke-width="2.4" />
+                <path d="M16 7.5 A8.5 8.5 0 1 1 8.64 20.25" stroke="#8B5CF6" stroke-width="2.4" stroke-linecap="round" />
+                <circle cx="16" cy="16" r="2.2" fill="#F4F4F5" />
+              </svg>
+            </span>
+          </button>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="streak-pill" title="Current consecutive focus day streak" aria-label="Current daily streak">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.5C12 2.5 7 7.6 7 13a5 5 0 0 0 10 0c0-2.6-1.2-4.6-2.4-6-.4 1.3-1.4 2.1-2.4 2.2.3-2.5-.2-4.8-.2-6.7Z" />
+            </svg>
+            <span id="header-streak">0d streak</span>
+          </div>
+
+          <button type="button" id="btn-shortcuts" class="icon-btn" title="Keyboard shortcuts (?)" aria-label="Open keyboard shortcuts">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="6" y1="9" x2="6.01" y2="9" />
+              <line x1="10" y1="9" x2="10.01" y2="9" />
+              <line x1="14" y1="9" x2="14.01" y2="9" />
+              <line x1="18" y1="9" x2="18.01" y2="9" />
+              <line x1="8" y1="15" x2="16" y2="15" />
+            </svg>
+          </button>
+
+          <button type="button" id="btn-header-sound" class="icon-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+
+          <button type="button" id="btn-header-settings" class="icon-btn" data-nav="settings" title="Settings" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view is-active" role="tabpanel" aria-label="Dashboard">
+          <div class="hero-bar stagger" style="--d: 0ms">
+            <div>
+              <h2 id="greeting-text" class="greeting">Good evening</h2>
+              <p id="current-date" class="date-label">—</p>
+            </div>
+            <div class="goal-chip">
+              <span class="goal-dot"></span>
+              <span id="daily-goal-chip">Daily goal: 0 of 8 sessions</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Signature Pomodoro Timer Card -->
+            <section class="card timer-card stagger" style="--d: 60ms" aria-label="Pomodoro timer">
+              <div class="mode-tabs" role="tablist" aria-label="Timer modes">
+                <div id="mode-indicator" class="mode-indicator" aria-hidden="true"></div>
+                <button type="button" class="mode-tab is-active" data-mode-btn="focus" role="tab" aria-selected="true">Focus</button>
+                <button type="button" class="mode-tab" data-mode-btn="shortBreak" role="tab" aria-selected="false">Short Break</button>
+                <button type="button" class="mode-tab" data-mode-btn="longBreak" role="tab" aria-selected="false">Long Break</button>
+              </div>
+
+              <button type="button" id="active-task-banner" class="active-task-banner" data-nav="sessions" title="Manage focus tasks">
+                <span class="active-task-dot" aria-hidden="true"></span>
+                <span id="active-task-label" class="active-task-label">No task selected — click to link one</span>
+                <span id="active-task-meta" class="active-task-meta"></span>
+              </button>
+
+              <div id="timer-ring-wrap" class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 320 320" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="grad-focus" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#A78BFA" />
+                      <stop offset="55%" stop-color="#8B5CF6" />
+                      <stop offset="100%" stop-color="#6366F1" />
+                    </linearGradient>
+                    <linearGradient id="grad-shortBreak" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6EE7B7" />
+                      <stop offset="100%" stop-color="#10B981" />
+                    </linearGradient>
+                    <linearGradient id="grad-longBreak" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#93C5FD" />
+                      <stop offset="100%" stop-color="#6366F1" />
+                    </linearGradient>
+                    <filter id="ringGlow" x="-25%" y="-25%" width="150%" height="150%">
+                      <feGaussianBlur stdDeviation="5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  <circle class="timer-pulse-ring" cx="160" cy="160" r="147" />
+                  <g id="timer-ticks" class="timer-ticks"></g>
+                  <circle class="timer-track" cx="160" cy="160" r="136" />
+                  <circle id="timer-progress-ring" class="timer-progress" cx="160" cy="160" r="136" stroke="url(#grad-focus)" filter="url(#ringGlow)" />
+                </svg>
+
+                <div class="timer-center">
+                  <span id="timer-mode-label" class="timer-mode-label">Deep Focus</span>
+                  <div id="timer-display" class="timer-display" aria-live="off">25:00</div>
+                  <span id="timer-status-hint" class="timer-status-hint">Ready to begin</span>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button type="button" id="btn-reset" class="ctrl-btn ctrl-secondary" title="Reset timer (R)" aria-label="Reset timer">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                </button>
+
+                <button type="button" id="btn-toggle" class="ctrl-btn ctrl-primary" aria-label="Start timer">
+                  <svg id="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                    <polygon points="7 5 19 12 7 19 7 5" />
+                  </svg>
+                  <svg id="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" hidden aria-hidden="true">
+                    <rect x="6" y="5" width="4.5" height="14" rx="1" />
+                    <rect x="13.5" y="5" width="4.5" height="14" rx="1" />
+                  </svg>
+                  <span id="btn-toggle-label">Start Focus</span>
+                </button>
+
+                <button type="button" id="btn-skip" class="ctrl-btn ctrl-secondary" title="Skip session (S)" aria-label="Skip session">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 4 15 12 5 20 5 4" />
+                    <line x1="19" y1="5" x2="19" y2="19" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="cycle-row">
+                <div id="cycle-dots" class="cycle-dots" aria-label="Focus cycle progress"></div>
+                <span id="cycle-label" class="cycle-label">Round 1 of 4 before long break</span>
+              </div>
+
+              <div class="shortcut-strip" aria-hidden="true">
+                <span><kbd>Space</kbd> Start / Pause</span>
+                <span><kbd>R</kbd> Reset</span>
+                <span><kbd>S</kbd> Skip</span>
+              </div>
+            </section>
+
+            <!-- Daily Productivity Overview -->
+            <div class="overview-stack">
+              <article class="card kpi-card stagger" style="--d: 110ms">
+                <div class="kpi-top">
+                  <span class="kpi-label">Focus Time Today</span>
+                  <span class="kpi-icon kpi-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 14" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="dash-focus-today" class="kpi-value">0m</div>
+                <p id="dash-focus-sub" class="kpi-sub">No sessions completed yet today</p>
+              </article>
+
+              <article class="card kpi-card stagger" style="--d: 150ms">
+                <div class="kpi-top">
+                  <span class="kpi-label">Completed Sessions</span>
+                  <span class="kpi-icon kpi-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="dash-sessions-today" class="kpi-value">0</div>
+                <p id="dash-sessions-sub" class="kpi-sub">Focus sessions today</p>
+              </article>
+
+              <article class="card kpi-card stagger" style="--d: 190ms">
+                <div class="kpi-top">
+                  <span class="kpi-label">Daily Goal Progress</span>
+                  <span class="kpi-icon kpi-emerald" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="4" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="dash-goal-pct" class="kpi-value">0%</div>
+                <div class="mini-progress-track kpi-bar-track">
+                  <div id="dash-goal-bar" class="mini-progress-fill fill-success" style="width: 0%"></div>
+                </div>
+                <p id="dash-goal-sub" class="kpi-sub">0 of 8 focus sessions</p>
+              </article>
+
+              <article class="card kpi-card stagger" style="--d: 230ms">
+                <div class="kpi-top">
+                  <span class="kpi-label">Tasks Completed</span>
+                  <span class="kpi-icon kpi-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 11 12 14 22 4" />
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="dash-tasks-done" class="kpi-value">0</div>
+                <p id="dash-tasks-sub" class="kpi-sub">Add tasks below to track output</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="lower-grid">
+            <!-- Lightweight Task Management -->
+            <section class="card panel-card stagger" style="--d: 260ms" aria-label="Task management">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Tasks</h3>
+                  <p id="dash-task-progress-text" class="panel-sub">0 of 0 completed</p>
+                </div>
+                <div class="filter-pills" data-task-filter-group>
+                  <button type="button" class="filter-pill is-active" data-task-filter="all">All</button>
+                  <button type="button" class="filter-pill" data-task-filter="active">Active</button>
+                  <button type="button" class="filter-pill" data-task-filter="completed">Completed</button>
+                </div>
+              </div>
+
+              <div class="mini-progress-track panel-progress">
+                <div id="dash-task-progress-bar" class="mini-progress-fill" style="width: 0%"></div>
+              </div>
+
+              <form class="task-form" data-task-form autocomplete="off">
+                <input type="text" class="input task-input" name="title" placeholder="Add a focus task..." maxlength="120" required aria-label="Task title" />
+                <div class="task-form-controls">
+                  <select class="select" name="priority" aria-label="Task priority">
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="low">Low</option>
+                  </select>
+                  <input type="number" class="input input-est" name="estimate" min="1" max="20" placeholder="Est." title="Estimated Pomodoros (optional)" aria-label="Estimated Pomodoros" />
+                  <button type="submit" class="btn btn-accent">Add</button>
+                </div>
+              </form>
+
+              <ul id="task-list-dashboard" class="task-list" aria-label="Task list"></ul>
+            </section>
+
+            <!-- Right Column: Weekly Chart & Today's Sessions -->
+            <div class="side-panels">
+              <section class="card panel-card stagger" style="--d: 300ms" aria-label="Weekly productivity overview">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Weekly Focus</h3>
+                    <p class="panel-sub">Last 7 days (minutes)</p>
+                  </div>
+                  <button type="button" class="text-link" data-nav="statistics">Full stats →</button>
+                </div>
+                <div id="dash-weekly-chart" class="chart-wrap chart-wrap-sm"></div>
+              </section>
+
+              <section class="card panel-card stagger" style="--d: 340ms" aria-label="Today's completed sessions">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Today's Sessions</h3>
+                    <p class="panel-sub">Completed focus &amp; break log</p>
+                  </div>
+                  <span id="today-sessions-badge" class="count-badge">0</span>
+                </div>
+                <ul id="today-sessions-list" class="session-list"></ul>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: FOCUS SESSIONS ==================== -->
+        <section id="view-sessions" class="view" role="tabpanel" aria-label="Focus Sessions" hidden>
+          <div class="hero-bar stagger" style="--d: 0ms">
+            <div>
+              <h2 class="greeting">Focus Sessions</h2>
+              <p class="date-label">Link tasks to your timer and review your completed session history.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" data-nav="dashboard">← Back to Timer</button>
+          </div>
+
+          <div class="card active-focus-strip stagger" style="--d: 50ms">
+            <div class="active-focus-info">
+              <span class="strip-kicker">Currently Linked Task</span>
+              <strong id="sessions-active-task" class="strip-title">No task linked</strong>
+            </div>
+            <div class="active-focus-actions">
+              <span id="sessions-timer-peek" class="mono-pill">Focus · 25:00</span>
+              <button type="button" class="btn btn-accent" data-nav="dashboard">Open Timer</button>
+            </div>
+          </div>
+
+          <div class="lower-grid">
+            <section class="card panel-card stagger" style="--d: 100ms" aria-label="All tasks">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Task Queue</h3>
+                  <p class="panel-sub">Click any active task to link it with the timer</p>
+                </div>
+                <div class="filter-pills" data-task-filter-group>
+                  <button type="button" class="filter-pill is-active" data-task-filter="all">All</button>
+                  <button type="button" class="filter-pill" data-task-filter="active">Active</button>
+                  <button type="button" class="filter-pill" data-task-filter="completed">Completed</button>
+                </div>
+              </div>
+
+              <form class="task-form" data-task-form autocomplete="off">
+                <input type="text" class="input task-input" name="title" placeholder="What are you working on?" maxlength="120" required aria-label="Task title" />
+                <div class="task-form-controls">
+                  <select class="select" name="priority" aria-label="Task priority">
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="low">Low</option>
+                  </select>
+                  <input type="number" class="input input-est" name="estimate" min="1" max="20" placeholder="Est." title="Estimated Pomodoros (optional)" aria-label="Estimated Pomodoros" />
+                  <button type="submit" class="btn btn-accent">Add</button>
+                </div>
+              </form>
+
+              <ul id="task-list-sessions" class="task-list" aria-label="Session task queue"></ul>
+            </section>
+
+            <section class="card panel-card stagger" style="--d: 150ms" aria-label="Session history">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Session History</h3>
+                  <p id="history-summary" class="panel-sub">0 recorded sessions</p>
+                </div>
+                <button type="button" id="btn-clear-history" class="btn btn-ghost btn-sm text-danger">Clear</button>
+              </div>
+
+              <div class="filter-pills history-filters" data-history-filter-group>
+                <button type="button" class="filter-pill is-active" data-history-filter="all">All</button>
+                <button type="button" class="filter-pill" data-history-filter="focus">Focus</button>
+                <button type="button" class="filter-pill" data-history-filter="shortBreak">Short Break</button>
+                <button type="button" class="filter-pill" data-history-filter="longBreak">Long Break</button>
+              </div>
+
+              <ul id="history-list" class="session-list session-list-tall"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: STATISTICS ==================== -->
+        <section id="view-statistics" class="view" role="tabpanel" aria-label="Statistics" hidden>
+          <div class="hero-bar stagger" style="--d: 0ms">
+            <div>
+              <h2 class="greeting">Statistics</h2>
+              <p class="date-label">Real metrics calculated strictly from your locally stored sessions.</p>
+            </div>
+            <span id="stats-best-day-chip" class="goal-chip">Best day: —</span>
+          </div>
+
+          <div class="stats-kpi-grid">
+            <article class="card kpi-card stagger" style="--d: 40ms">
+              <span class="kpi-label">Total Focus Time</span>
+              <div id="stat-total-time" class="kpi-value">0m</div>
+              <p id="stat-total-time-sub" class="kpi-sub">Across 0 active days</p>
+            </article>
+
+            <article class="card kpi-card stagger" style="--d: 80ms">
+              <span class="kpi-label">Completed Pomodoros</span>
+              <div id="stat-total-sessions" class="kpi-value">0</div>
+              <p id="stat-total-sessions-sub" class="kpi-sub">All-time focus sessions</p>
+            </article>
+
+            <article class="card kpi-card stagger" style="--d: 120ms">
+              <span class="kpi-label">Daily Focus Streak</span>
+              <div id="stat-streak" class="kpi-value">0d</div>
+              <p id="stat-best-streak" class="kpi-sub">Best streak: 0d</p>
+            </article>
+
+            <article class="card kpi-card stagger" style="--d: 160ms">
+              <span class="kpi-label">Tasks Completed</span>
+              <div id="stat-tasks-completed" class="kpi-value">0</div>
+              <p id="stat-tasks-rate" class="kpi-sub">0% completion rate</p>
+            </article>
+
+            <article class="card kpi-card stagger" style="--d: 200ms">
+              <span class="kpi-label">Avg Daily Focus</span>
+              <div id="stat-avg-daily" class="kpi-value">0m</div>
+              <p class="kpi-sub">Per active focus day</p>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <section class="card panel-card stagger" style="--d: 240ms" aria-label="Weekly productivity chart">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Weekly Productivity</h3>
+                  <p class="panel-sub">Focus minutes completed over the last 7 days</p>
+                </div>
+                <span id="weekly-total-badge" class="count-badge">0m</span>
+              </div>
+              <div id="stats-weekly-chart" class="chart-wrap chart-wrap-lg"></div>
+            </section>
+
+            <section class="card panel-card stagger" style="--d: 280ms" aria-label="Focus distribution by day">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Distribution by Day</h3>
+                  <p class="panel-sub">Cumulative focus time by weekday</p>
+                </div>
+              </div>
+              <div id="stats-day-distribution" class="dist-list"></div>
+            </section>
+          </div>
+
+          <div class="stats-bottom-grid">
+            <section class="card panel-card stagger" style="--d: 320ms" aria-label="Session mode breakdown">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Time Breakdown</h3>
+                  <p class="panel-sub">Focus vs break minutes logged</p>
+                </div>
+              </div>
+              <div id="stats-mode-breakdown" class="donut-layout"></div>
+            </section>
+
+            <section class="card panel-card stagger" style="--d: 360ms" aria-label="Daily focus goal snapshot">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Daily Goal Snapshot</h3>
+                  <p class="panel-sub">Target completion for today</p>
+                </div>
+                <button type="button" class="text-link" data-nav="settings">Edit goal →</button>
+              </div>
+              <div id="stats-goal-summary" class="goal-snapshot"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: SETTINGS ==================== -->
+        <section id="view-settings" class="view" role="tabpanel" aria-label="Settings" hidden>
+          <div class="hero-bar stagger" style="--d: 0ms">
+            <div>
+              <h2 class="greeting">Settings</h2>
+              <p class="date-label">Customize durations, automation, audio feedback, and local data.</p>
+            </div>
+          </div>
+
+          <div class="settings-stack">
+            <!-- Timer Configuration -->
+            <section class="card settings-card stagger" style="--d: 50ms">
+              <div class="settings-head">
+                <div>
+                  <h3 class="panel-title">Timer Durations</h3>
+                  <p class="panel-sub">Changes apply immediately when idle, or on the next session when active.</p>
+                </div>
+                <button type="button" id="btn-restore-defaults" class="text-link">Restore defaults</button>
+              </div>
+
+              <form id="settings-timer-form" class="settings-grid" novalidate>
+                <label class="field">
+                  <span class="field-label">Focus (min)</span>
+                  <input type="number" id="set-focus-min" class="input" min="1" max="120" required />
+                  <span class="field-hint">1–120 minutes</span>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Short Break (min)</span>
+                  <input type="number" id="set-short-min" class="input" min="1" max="60" required />
+                  <span class="field-hint">1–60 minutes</span>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Long Break (min)</span>
+                  <input type="number" id="set-long-min" class="input" min="1" max="60" required />
+                  <span class="field-hint">1–60 minutes</span>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Long Break Interval</span>
+                  <input type="number" id="set-interval" class="input" min="2" max="10" required />
+                  <span class="field-hint">Every 2–10 focus rounds</span>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Daily Focus Goal</span>
+                  <input type="number" id="set-daily-goal" class="input" min="1" max="24" required />
+                  <span class="field-hint">Sessions per day (1–24)</span>
+                </label>
+
+                <div class="settings-save-row">
+                  <button type="submit" class="btn btn-accent">Save Durations</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Automation -->
+            <section class="card settings-card stagger" style="--d: 100ms">
+              <div class="settings-head">
+                <div>
+                  <h3 class="panel-title">Automation</h3>
+                  <p class="panel-sub">Control automatic transitions between focus and break intervals.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Auto-start breaks</div>
+                  <div class="setting-desc">Begin Short or Long Break automatically after a focus session completes.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-auto-breaks" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Auto-start focus sessions</div>
+                  <div class="setting-desc">Return straight to Focus automatically when a break timer finishes.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-auto-focus" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Sound & Audio -->
+            <section class="card settings-card stagger" style="--d: 150ms">
+              <div class="settings-head">
+                <div>
+                  <h3 class="panel-title">Sound &amp; Audio</h3>
+                  <p class="panel-sub">Synthesized in-browser using the Web Audio API — no external files required.</p>
+                </div>
+                <button type="button" id="btn-test-sound" class="btn btn-secondary btn-sm">Test Chime</button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Completion sounds</div>
+                  <div class="setting-desc">Play a gentle chime when a focus or break session finishes.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-sound-enabled" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Interaction feedback sounds</div>
+                  <div class="setting-desc">Subtle acoustic ticks on timer start, pause, reset, and mode switches.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-ui-sounds" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row-col">
+                <div class="range-head">
+                  <span class="setting-name">Volume</span>
+                  <span id="set-volume-label" class="mono-pill">70%</span>
+                </div>
+                <input type="range" id="set-volume" class="range-input" min="0" max="100" step="1" aria-label="Sound volume" />
+              </div>
+            </section>
+
+            <!-- Browser Notifications -->
+            <section class="card settings-card stagger" style="--d: 200ms">
+              <div class="settings-head">
+                <div>
+                  <h3 class="panel-title">Notifications</h3>
+                  <p class="panel-sub">Receive desktop alerts when sessions finish while in another tab.</p>
+                </div>
+                <span id="notif-status-badge" class="status-badge status-neutral">Default</span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Browser notifications</div>
+                  <div id="notif-help-text" class="setting-desc">Enable to trigger native notifications when a timer ends.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-notifications" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="notif-actions">
+                <button type="button" id="btn-request-notif" class="btn btn-secondary btn-sm">Request Permission</button>
+              </div>
+            </section>
+
+            <!-- Danger Zone -->
+            <section class="card settings-card danger-card stagger" style="--d: 250ms">
+              <div class="settings-head">
+                <div>
+                  <h3 class="panel-title text-danger">Data Management</h3>
+                  <p class="panel-sub">All data stays in your browser's LocalStorage. Destructive actions require confirmation.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Clear session history</div>
+                  <div class="setting-desc">Remove completed session logs and statistics while keeping tasks and settings.</div>
+                </div>
+                <button type="button" id="btn-settings-clear-history" class="btn btn-danger-outline btn-sm">Clear History</button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Reset application data</div>
+                  <div class="setting-desc">Erase all tasks, sessions, statistics, and restore factory settings.</div>
+                </div>
+                <button type="button" id="btn-reset-all" class="btn btn-danger btn-sm">Reset All Data</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Interactive Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="modal-shortcuts" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="shortcuts-modal-title" class="panel-title">Keyboard Shortcuts</h3>
+        <button type="button" class="icon-btn icon-btn-xs" data-close-modal aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-item">
+          <span>Start, pause, or resume timer</span>
+          <kbd>Space</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Reset current session</span>
+          <kbd>R</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Skip to next session</span>
+          <kbd>S</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Toggle this shortcuts guide</span>
+          <kbd>?</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Close active dialog</span>
+          <kbd>Esc</kbd>
+        </div>
+      </div>
+      <p class="modal-note">Timer shortcuts pause automatically while typing inside input fields.</p>
+    </div>
+  </div>
+
+  <!-- Reusable Confirmation Modal -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" class="panel-title">Confirm Action</h3>
+        <button type="button" class="icon-btn icon-btn-xs" data-close-modal aria-label="Close confirmation dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <p id="confirm-modal-body" class="modal-body-text">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" id="confirm-modal-action" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
