@@ -30,6 +30,12 @@ A zero-dependency, dark-mode Pomodoro timer and local-first productivity dashboa
 
 ---
 
+## Cosmos interface
+
+`cosmos.css` and `cosmos.js` add a procedural WebGL galaxy, a clickable stopwatch (crown or face: start/pause, side button: reset), a dot cursor and particle effects. Remove their two tags in `index.html` to get the plain UI back.
+
+---
+
 ## Technology Stack
 
 - **HTML5** — semantic landmarks, ARIA attributes, dialog roles
